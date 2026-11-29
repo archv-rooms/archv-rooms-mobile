@@ -66,6 +66,19 @@ O TypeScript é mantido para ferramentas e editor. O `tsconfig.json` inclui os a
 
 O ESLint ainda precisa de configuração versionada. O comando do Expo pode solicitar sua instalação na primeira execução; não se deve interpretar uma falha de configuração como uma validação bem-sucedida do código.
 
+## Segurança das dependências
+
+```powershell
+npm.cmd run check:security
+npm.cmd audit
+```
+
+Os testes verificam a remoção de credenciais em redirecionamentos, a rejeição de quebras de linha perigosas no tratamento de comandos e a compatibilidade dos filtros de arquivos usados pelo fingerprint do Expo. O teste de redirecionamento usa apenas servidores locais e valores sintéticos.
+
+O `package.json` contém um override de `minimatch` para `11.0.1` somente sob `@expo/fingerprint`, devido ao [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249). Revise esse override quando uma atualização do Expo incorporar a correção. As outras ocorrências foram tratadas atualizando `follow-redirects` e `shell-quote` e retirando o adaptador legado do ngrok.
+
+O resultado do audit depende dos avisos conhecidos na data da execução. Atualizações do SDK devem passar novamente pelos testes e pela exportação das plataformas.
+
 ## Organização
 
 - `app.js`: navegação, notificações e inicialização.
