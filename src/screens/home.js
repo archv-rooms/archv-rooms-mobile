@@ -24,7 +24,6 @@ import FadeIn from '../components/FadeIn';
 import GameCard from '../components/GameCard';
 import SaveItem from '../components/SaveItem';
 import EmptyState from '../components/EmptyState';
-import AdBanner from '../components/AdBanner';
 import useFloat from '../hooks/useFloat';
 import {
   FONT,
@@ -405,7 +404,6 @@ export default function HomeScreen({ navigation }) {
           />
         )}
       </View>
-      <AdBanner />
     </LinearGradient>
   );
 }
