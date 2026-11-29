@@ -39,35 +39,43 @@ import {
 
 const HOST_STEPS = [
   {
+    title: 'Combine a senha',
+    text: 'No chat do Lobby, combine com os amigos o nome e a senha da sala online. Faça isso antes de iniciar o jogo.',
+  },
+  {
     title: 'Inicie o jogo',
     text: 'Quando todos estiverem prontos, toque em "Iniciar jogo". O jogo abre para todos.',
   },
   {
-    title: 'Abra o Netplay',
-    text: 'Dentro do jogo, abra o menu do emulador (as três linhas no canto da tela) e toque em Netplay.',
+    title: 'Ative o modo online',
+    text: 'Com o jogo aberto, toque no ícone de globo (🌐) no topo da tela e confirme. O jogo reinicia em modo online. Todos precisam fazer isso.',
   },
   {
     title: 'Crie a sala',
-    text: 'Toque em "Criar uma Sala", escolha um nome e uma senha e coloque seu nome de jogador.',
+    text: 'Abra o menu do emulador (as três linhas no canto da tela), toque em Netplay e depois em "Criar uma Sala". Use o nome e a senha combinados e coloque seu nome de jogador.',
   },
   {
-    title: 'Avise os amigos',
-    text: 'Antes de iniciar, combine o nome e a senha no chat do Lobby para os outros entrarem.',
+    title: 'Jogue',
+    text: 'Espere os amigos entrarem na sala. Quando todos estiverem dentro, comece a partida.',
   },
 ];
 
 const GUEST_STEPS = [
   {
     title: 'Marque "Estou pronto"',
-    text: 'Toque no botão e espere o dono da sala iniciar o jogo.',
+    text: 'Toque no botão e fique de olho no chat: o dono vai combinar o nome e a senha da sala.',
+  },
+  {
+    title: 'Ative o modo online',
+    text: 'Quando o jogo abrir, toque no ícone de globo (🌐) no topo da tela e confirme. O jogo reinicia em modo online. Sem isso, a sala do dono não aparece.',
   },
   {
     title: 'Abra o Netplay',
-    text: 'Quando o jogo abrir, abra o menu do emulador (as três linhas no canto da tela) e toque em Netplay.',
+    text: 'Abra o menu do emulador (as três linhas no canto da tela) e toque em Netplay.',
   },
   {
     title: 'Entre na sala',
-    text: 'Na aba "Salas", toque na sala que o dono criou e digite a senha que ele combinou no chat.',
+    text: 'Na aba "Salas", toque na sala criada pelo dono e digite a senha. Se a sala não aparecer, espere alguns segundos: o servidor pode demorar para acordar.',
   },
   {
     title: 'Jogue',
@@ -392,7 +400,7 @@ export default function LobbyScreen({ navigation, route }) {
               </Pressable>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 320 }}>
+            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 400 }}>
               {steps.map((step, i) => (
                 <View key={step.title} style={styles.step}>
                   <View style={[styles.stepNumber, { backgroundColor: accent }]}>
