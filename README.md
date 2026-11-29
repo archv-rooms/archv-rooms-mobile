@@ -1,57 +1,80 @@
-# Welcome to your Expo app 
+# Archv Rooms Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo acadêmico de jogos retrô com catálogo, perfis, amigos, chat, salas e emulação.
 
-## Get started
+O projeto usa React Native com Expo SDK 58 e React Navigation. A entrada é `index.js`, que registra `app.js`. As telas atuais são JavaScript e ficam em `src/screens/`.
 
-1. Install dependencies
+## Preparar o projeto
 
-   ```bash
-   npm install
-   ```
+Instale Node.js compatível com o SDK e use o lockfile versionado:
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+npm.cmd ci
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Os exemplos usam `.cmd` para funcionar no PowerShell mesmo quando a execução de arquivos `.ps1` está desabilitada.
 
-### Other setup steps
+## Executar no navegador
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```powershell
+npx.cmd expo start --web --localhost
+```
 
-## Learn more
+Abra o endereço web exibido pelo Expo. A opção Android do terminal depende de um aplicativo nativo de desenvolvimento instalado no aparelho ou emulador.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Android
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Use uma conta Expo com acesso ao projeto já vinculado em `app.json`.
 
-## Join the community
+```powershell
+# Gerar o aplicativo de desenvolvimento
+npx.cmd eas-cli@latest build --platform android --profile development
 
-Join our community of developers creating universal apps.
+# Depois de instalar o build de desenvolvimento
+npx.cmd expo start
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
-# archv-rooms-mobile
+# Gerar um APK para instalar e demonstrar sem depender do Metro
+npx.cmd eas-cli@latest build --platform android --profile preview
+```
+
+Alterações em plugins, ícones ou dependências nativas exigem reconstruir o aplicativo nativo.
+
+## Exportar a versão web
+
+```powershell
+npm.cmd run build
+```
+
+O comando exporta para `dist/` e executa `scripts/fix-assets.js`, que ajusta caminhos de recursos da publicação.
+
+## Conferências
+
+```powershell
+npx.cmd tsc --noEmit
+npm.cmd run lint
+```
+
+O TypeScript é mantido para ferramentas e editor. O `tsconfig.json` inclui os arquivos JavaScript atuais; a checagem de tipos JavaScript (`checkJs`) permanece desativada.
+
+O ESLint ainda precisa de configuração versionada. O comando do Expo pode solicitar sua instalação na primeira execução; não se deve interpretar uma falha de configuração como uma validação bem-sucedida do código.
+
+## Organização
+
+- `app.js`: navegação, notificações e inicialização.
+- `src/screens/`: telas do aplicativo.
+- `src/components/`: componentes compartilhados.
+- `src/services/`: API, emulador, salas, perfil e persistência.
+- `src/constants/`: cores e animações.
+- `assets/`: logo, ícones e áudio usados pelo app.
+- `public/`: recursos publicados por URL e configurações de hospedagem.
+- `scripts/`: ajustes da exportação web.
+- `ios/`: projeto nativo iOS versionado.
+
+As URLs de jogos e imagens vêm da API. Antes de excluir arquivos de `public/`, confira o catálogo e as URLs publicadas.
+
+O projeto iOS versionado precisa ter seus Pods e recursos nativos sincronizados antes de uma compilação iOS. As alterações em `app.json` não atualizam automaticamente todos os arquivos desse projeto.
+
+## Design e código
+
+- [Interfaces no Figma](https://www.figma.com/design/CmE092hacEW4mZ0vVoQ5ha/mobile-archvrooms-UI-UX)
+- [Organização Archv Rooms](https://github.com/archv-rooms)
