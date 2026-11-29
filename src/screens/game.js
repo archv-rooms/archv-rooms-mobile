@@ -248,10 +248,21 @@ export default function GameScreen({ navigation, route }) {
         source={{ html: buildHtml(game, online), baseUrl: 'https://archv-rooms-service.onrender.com' }}
         javaScriptEnabled
         domStorageEnabled
+        allowFileAccess
+        allowUniversalAccessFromFileURLs
+        mixedContentMode="always"
+        thirdPartyCookiesEnabled
+        cacheEnabled
+        androidLayerType="hardware"
+        setSupportMultipleWindows={false}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}
         allowsFullscreenVideo
         onMessage={(e) => handleMessage(e.nativeEvent.data)}
+        onError={(e) => showAlert('WebView erro', e.nativeEvent.description)}
+        onHttpError={(e) =>
+          showAlert('HTTP erro', String(e.nativeEvent.statusCode) + ' ' + e.nativeEvent.url)
+        }
       />
     );
   }
