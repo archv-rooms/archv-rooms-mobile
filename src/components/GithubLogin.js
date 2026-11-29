@@ -3,7 +3,6 @@ import { View, Text } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
-import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { COLORS, PressableScale, authStyles as s } from './auth-kit';
 import { showAlert } from './AppModal';
@@ -13,11 +12,10 @@ WebBrowser.maybeCompleteAuthSession();
 
 const BACKEND_URL = 'https://archv-rooms-service.onrender.com';
 
-// Link that the backend uses to return to the app
+// Link that the backend uses to return to the app.
+// Always uses the app scheme (archvroomsmobile:// or exp+archv-rooms-mobile://),
+// both are accepted by the backend whitelist.
 function getReturnUrl() {
-  // Expo Go can't open the custom scheme, so return through the dev server
-  const host = Constants.expoConfig?.hostUri;
-  if (__DEV__ && host) return `exp://${host}/--/auth`;
   return Linking.createURL('auth');
 }
 
