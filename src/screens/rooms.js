@@ -9,11 +9,12 @@ import {
   Animated,
   RefreshControl,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Rajdhani_600SemiBold, Rajdhani_700Bold } from '@expo-google-fonts/rajdhani';
+import { Rajdhani_600SemiBold } from '@expo-google-fonts/rajdhani/600SemiBold';
+import { Rajdhani_700Bold } from '@expo-google-fonts/rajdhani/700Bold';
 import { useFonts } from 'expo-font';
 import api, { TOKEN_KEY } from '../services/api';
 import { vibrate } from '../services/settings';

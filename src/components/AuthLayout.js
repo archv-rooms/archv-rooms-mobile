@@ -1,7 +1,9 @@
 import React from 'react';
 import { View, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { useFonts } from 'expo-font';
-import { Rajdhani_500Medium, Rajdhani_600SemiBold, Rajdhani_700Bold } from '@expo-google-fonts/rajdhani';
+import { Rajdhani_500Medium } from '@expo-google-fonts/rajdhani/500Medium';
+import { Rajdhani_600SemiBold } from '@expo-google-fonts/rajdhani/600SemiBold';
+import { Rajdhani_700Bold } from '@expo-google-fonts/rajdhani/700Bold';
 import { COLORS, authStyles } from './auth-kit';
 
 // Background, fonts, keyboard and scroll shared by the auth screens

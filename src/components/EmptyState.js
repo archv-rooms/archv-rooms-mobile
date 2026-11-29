@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, Animated, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import FadeIn from './FadeIn';
 import useFloat from '../hooks/useFloat';
 import { FONT_SEMI, TEXT_MUTED } from '../constants/palette';

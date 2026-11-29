@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import PressableScale from './PressableScale';
 import { FONT_BOLD, BUTTON_PURPLE, WHITE, TEXT_MUTED, RED } from '../constants/palette';
 

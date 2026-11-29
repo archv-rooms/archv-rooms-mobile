@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { FONT_BOLD, BUTTON_PURPLE, SURFACE_LIGHT, WHITE } from '../constants/palette';
 
 // Overlapping avatars (the first one is the host)

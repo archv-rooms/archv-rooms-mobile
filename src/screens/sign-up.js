@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Text, Image, Animated, Pressable, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import api, { TOKEN_KEY } from '../services/api';
 import { getApiErrorMessage } from '../services/apiError';

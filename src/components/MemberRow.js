@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { avatarColor } from '../services/roomHelpers';
 import { Avatar } from '../screens/profile';
 import { FONT_SEMI, FONT_BOLD, SURFACE, WHITE, TEXT_MUTED, GREEN, SOFT } from '../constants/palette';
