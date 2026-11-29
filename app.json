@@ -8,7 +8,7 @@
     "scheme": "archvroomsmobile",
     "userInterfaceStyle": "dark",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.archv.rooms",
       "associatedDomains": ["applinks:archv-rooms-web.vercel.app"]
     },
@@ -16,9 +16,8 @@
       "package": "com.archv.rooms",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#14111F",
+        "backgroundColor": "#0C021C",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
