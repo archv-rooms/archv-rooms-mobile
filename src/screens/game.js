@@ -80,11 +80,15 @@ export default function GameScreen({ navigation, route }) {
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
   const [loading, setLoading] = useState(true);
-  // null = ainda checando o login; true = com conta (Netplay ligado); false = convidado (sem Netplay)
+  // null = ainda checando o login; true = com conta; false = convidado
   const [online, setOnline] = useState(null);
+  // false = versão estável (jogos funcionam); true = modo online (netplay)
+  const [netplayMode, setNetplayMode] = useState(false);
   const webRef = useRef(null);
   const slotRef = useRef(1);
   const sessionIdRef = useRef(null);
+  // Estados salvos não funcionam entre versões diferentes do emulador
+  const switchedRef = useRef(false);
 
   // Verifica se há login antes de montar o emulador
   useEffect(() => {
@@ -143,10 +147,11 @@ export default function GameScreen({ navigation, route }) {
   }, []);
 
   // Safety net: if the message never arrives, hide the loading screen after 25s
+  // (roda de novo cada vez que troca entre normal e online)
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 25000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [netplayMode]);
 
   function goBack() {
     endSession();
@@ -155,6 +160,32 @@ export default function GameScreen({ navigation, route }) {
     } else {
       navigation.navigate('Home');
     }
+  }
+
+  function applyNetplayMode(next) {
+    switchedRef.current = true;
+    setLoading(true);
+    setNetplayMode(next);
+  }
+
+  // Alterna entre jogo normal e jogo online (reinicia o jogo)
+  function toggleNetplay() {
+    const next = !netplayMode;
+    if (Platform.OS === 'web') {
+      applyNetplayMode(next);
+      return;
+    }
+    Alert.alert(
+      next ? 'Jogar online' : 'Voltar ao modo normal',
+      next
+        ? 'O jogo vai reiniciar em modo online (versão de teste, alguns jogos podem falhar). O progresso não salvo será perdido.'
+        : 'O jogo vai reiniciar no modo normal. O progresso não salvo será perdido.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Reiniciar', onPress: () => applyNetplayMode(next) },
+      ],
+      { cancelable: true }
+    );
   }
 
   function requestSave(slot) {
@@ -198,7 +229,7 @@ export default function GameScreen({ navigation, route }) {
       setLoading(false);
       startSession();
       // small delay so the emulator is ready before loading the state
-      if (saveId) setTimeout(loadSaveIntoGame, 1500);
+      if (saveId && !switchedRef.current) setTimeout(loadSaveIntoGame, 1500);
     } else if (data.startsWith('ejs-state:')) {
       const slot = slotRef.current;
       addSave(game, data.slice('ejs-state:'.length), slot)
@@ -233,7 +264,8 @@ export default function GameScreen({ navigation, route }) {
     content = null;
   } else if (Platform.OS === 'web') {
     content = React.createElement('iframe', {
-      srcDoc: buildHtml(game, online),
+      key: netplayMode ? 'net' : 'std',
+      srcDoc: buildHtml(game, online, netplayMode),
       title: game.title || 'Jogo',
       allow: 'autoplay; fullscreen; gamepad',
       allowFullScreen: true,
@@ -242,10 +274,14 @@ export default function GameScreen({ navigation, route }) {
   } else {
     content = (
       <WebView
+        key={netplayMode ? 'net' : 'std'}
         ref={webRef}
         style={styles.webview}
         originWhitelist={['*']}
-        source={{ html: buildHtml(game, online), baseUrl: 'https://archv-rooms-service.onrender.com' }}
+        source={{
+          html: buildHtml(game, online, netplayMode),
+          baseUrl: 'https://archv-rooms-service.onrender.com',
+        }}
         javaScriptEnabled
         domStorageEnabled
         allowFileAccess
@@ -253,11 +289,32 @@ export default function GameScreen({ navigation, route }) {
         mixedContentMode="always"
         thirdPartyCookiesEnabled
         cacheEnabled
-        androidLayerType="hardware"
         setSupportMultipleWindows={false}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}
         allowsFullscreenVideo
+        injectedJavaScriptBeforeContentLoaded={`
+  (function () {
+    function send(t) { window.ReactNativeWebView.postMessage('ejs-error:' + t); }
+    window.onerror = function (m, s, l) { send(m + ' (' + l + ')'); };
+    window.addEventListener('unhandledrejection', function (e) {
+      send('promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+    });
+    var oe = console.error;
+    console.error = function () {
+      send('console: ' + Array.prototype.slice.call(arguments).join(' '));
+      oe.apply(console, arguments);
+    };
+    var of = window.fetch;
+    window.fetch = function (u) {
+      return of.apply(this, arguments).catch(function (err) {
+        send('fetch falhou: ' + u + ' ' + err.message);
+        throw err;
+      });
+    };
+  })();
+  true;
+`}
         onMessage={(e) => handleMessage(e.nativeEvent.data)}
         onError={(e) => showAlert('WebView erro', e.nativeEvent.description)}
         onHttpError={(e) =>
@@ -269,6 +326,8 @@ export default function GameScreen({ navigation, route }) {
 
   const showLoading = loading && game && game.fileUrl;
   const canSave = game && game.fileUrl && Platform.OS !== 'web';
+  // Botão online só aparece para quem tem conta
+  const canNetplay = game && game.fileUrl && online === true;
   const accent = getAccent(game ? game.title : '');
   const coverSize = landscape ? 84 : 120;
 
@@ -285,6 +344,14 @@ export default function GameScreen({ navigation, route }) {
           <Text style={styles.title} numberOfLines={1}>
             {game ? game.title : 'Jogo'}
           </Text>
+          {canNetplay && (
+            <TouchableOpacity
+              onPress={toggleNetplay}
+              style={[styles.roundButton, netplayMode && { backgroundColor: ACCENT }]}
+            >
+              <Ionicons name={netplayMode ? 'globe' : 'globe-outline'} size={21} color={WHITE} />
+            </TouchableOpacity>
+          )}
           {canSave && (
             <TouchableOpacity onPress={saveGame} style={styles.roundButton}>
               <Ionicons name="save-outline" size={21} color={WHITE} />
@@ -318,7 +385,9 @@ export default function GameScreen({ navigation, route }) {
                   />
                 </View>
                 <Text style={styles.loadingTitle} numberOfLines={2}>{game.title}</Text>
-                <Text style={styles.loadingText}>Carregando jogo...</Text>
+                <Text style={styles.loadingText}>
+                  {netplayMode ? 'Carregando modo online...' : 'Carregando jogo...'}
+                </Text>
                 <LoadingBar />
               </Reanimated.View>
             </LinearGradient>
@@ -335,6 +404,14 @@ export default function GameScreen({ navigation, route }) {
       {landscape && canSave && (
         <TouchableOpacity onPress={saveGame} style={styles.floatingSave}>
           <Ionicons name="save-outline" size={21} color={WHITE} />
+        </TouchableOpacity>
+      )}
+      {landscape && canNetplay && (
+        <TouchableOpacity
+          onPress={toggleNetplay}
+          style={[styles.floatingNet, netplayMode && { backgroundColor: ACCENT }]}
+        >
+          <Ionicons name={netplayMode ? 'globe' : 'globe-outline'} size={21} color={WHITE} />
         </TouchableOpacity>
       )}
     </View>
@@ -416,6 +493,19 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 12,
     left: 60,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(20,17,31,0.6)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  floatingNet: {
+    position: 'absolute',
+    top: 12,
+    left: 108,
     width: 40,
     height: 40,
     borderRadius: 20,

@@ -1,3 +1,9 @@
+// Versões do EmulatorJS
+// stable: jogos funcionam normalmente (sem netplay)
+// 4.3.0-pre: tem netplay, mas é pré-release e alguns jogos podem falhar
+const EJS_VERSION = 'stable';
+const EJS_NETPLAY_VERSION = '4.3.0-pre';
+
 // Emulator core used for each console
 const CORES = {
   NES: 'nes',
@@ -10,8 +16,14 @@ const CORES = {
   N64: 'n64',
   PS1: 'pcsx_rearmed',
   PSX: 'pcsx_rearmed',
-  MD: 'genesis_plus_gx',
-  'MEGA DRIVE': 'genesis_plus_gx',
+  MD: 'segaMD',
+  'MEGA DRIVE': 'segaMD',
+  MEGADRIVE: 'segaMD',
+  GENESIS: 'segaMD',
+  SMS: 'segaMS',
+  'MASTER SYSTEM': 'segaMS',
+  GG: 'segaGG',
+  'GAME GEAR': 'segaGG',
 };
 
 const NETPLAY_URL = 'https://archv-netplay-new.onrender.com';
@@ -20,22 +32,22 @@ export function getCore(consoleName) {
   return CORES[(consoleName || '').toUpperCase()] || 'nes';
 }
 
-// online = true: Netplay ligado (usuário com conta)
-// online = false: Netplay desligado (convidado, sem login)
-export function buildHtml(game, online = true) {
+// online = true: usuário com conta
+// netplayMode = true: usa a versão com netplay (jogo online)
+// netplayMode = false (padrão): usa a versão estável, sem botão online
+export function buildHtml(game, online = true, netplayMode = false) {
   const core = JSON.stringify(getCore(game.console));
   const url = JSON.stringify(game.fileUrl || '').replace(/</g, '\\u003c');
   const gameId = Number(game.id) || 1;
+  const useNetplay = online && netplayMode;
+  const version = useNetplay ? EJS_NETPLAY_VERSION : EJS_VERSION;
+  const dataPath = `https://cdn.emulatorjs.org/${version}/data/`;
 
-  const netplay = online
+  const netplay = useNetplay
     ? `
-  window.EJS_EXPERIMENTAL_NETPLAY = true;
-
   // Netplay (jogo online)
   window.EJS_gameID = ${gameId};
   window.EJS_netplayServer = '${NETPLAY_URL}';
-  window.EJS_netplayUrl = '${NETPLAY_URL}';
-  window.EJS_oldCores = true;
   window.EJS_netplayICEServers = [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
@@ -59,8 +71,9 @@ export function buildHtml(game, online = true) {
   window.EJS_player = '#game-container';
   window.EJS_core = ${core};
   window.EJS_gameUrl = ${url};
-  window.EJS_pathtodata = 'https://cdn.emulatorjs.org/latest/data/';
+  window.EJS_pathtodata = '${dataPath}';
   window.EJS_startOnLoaded = true;
+  window.EJS_threads = false;
 
   // Cor do menu (roxo do app)
   window.EJS_color = '#8E7CF0';
@@ -75,7 +88,7 @@ ${netplay}
     }
   };
 </script>
-<script src="https://cdn.emulatorjs.org/latest/data/loader.js"></script>
+<script src="${dataPath}loader.js"></script>
 </body>
 </html>`;
 }
