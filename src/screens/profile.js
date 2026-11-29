@@ -63,10 +63,23 @@ export function Avatar({ profile, size = 40 }) {
   const color = profile.color || ACCENT;
   if (profile.photo) {
     return (
-      <Image
-        source={{ uri: profile.photo }}
-        style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: color }}
-      />
+      <View
+        style={{
+          width: size,
+          height: size,
+          flexShrink: 0,
+          borderRadius: size / 2,
+          borderWidth: 2,
+          borderColor: color,
+          overflow: 'hidden',
+        }}
+      >
+        <Image
+          source={{ uri: profile.photo }}
+          style={StyleSheet.absoluteFillObject}
+          resizeMode="cover"
+        />
+      </View>
     );
   }
   const initial = (profile.name || '?').trim().charAt(0).toUpperCase() || '?';
@@ -75,6 +88,7 @@ export function Avatar({ profile, size = 40 }) {
       style={{
         width: size,
         height: size,
+        flexShrink: 0,
         borderRadius: size / 2,
         borderWidth: 2,
         borderColor: color,

@@ -70,7 +70,7 @@ function Avatar({ name, size = 42, info, photo }) {
   const offline = info && info.dot === OFFLINE_DOT;
   const ring = info && !offline;
   return (
-    <View style={{ width: size, height: size }}>
+    <View style={{ width: size, height: size, flexShrink: 0 }}>
       <View
         style={[
           styles.avatar,
@@ -87,7 +87,8 @@ function Avatar({ name, size = 42, info, photo }) {
         {photo ? (
           <Image
             source={{ uri: photo }}
-            style={{ width: '100%', height: '100%', opacity: offline ? 0.6 : 1 }}
+            style={[StyleSheet.absoluteFillObject, { opacity: offline ? 0.6 : 1 }]}
+            resizeMode="cover"
           />
         ) : (
           <Text
@@ -654,6 +655,7 @@ const styles = StyleSheet.create({
   },
 
   avatar: {
+    flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

@@ -29,7 +29,8 @@ export default function RoomAvatars({ room, size = 26 }) {
             {photo ? (
               <Image
                 source={{ uri: photo }}
-                style={{ width: size - 4, height: size - 4, borderRadius: (size - 4) / 2 }}
+                style={StyleSheet.absoluteFillObject}
+                resizeMode="cover"
               />
             ) : (
               filled &&
@@ -48,6 +49,7 @@ export default function RoomAvatars({ room, size = 26 }) {
 
 const styles = StyleSheet.create({
   avatar: {
+    flexShrink: 0,
     borderWidth: 2,
     borderColor: '#1B1630',
     alignItems: 'center',
