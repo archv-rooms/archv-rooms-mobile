@@ -22,6 +22,14 @@ npx.cmd expo start --web --localhost
 
 Abra o endereço web exibido pelo Expo. A opção Android do terminal depende de um aplicativo nativo de desenvolvimento instalado no aparelho ou emulador.
 
+Para acesso por túnel, use o provedor nativo do Expo 58:
+
+```powershell
+npx.cmd expo start --tunnel expo
+```
+
+O adaptador legado `@expo/ngrok` foi retirado por depender de uma versão vulnerável de `uuid`.
+
 ## Android
 
 Use uma conta Expo com acesso ao projeto já vinculado em `app.json`.
