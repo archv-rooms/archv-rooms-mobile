@@ -1,6 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, Text, Image, StyleSheet, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Rajdhani_600SemiBold, Rajdhani_700Bold } from '@expo-google-fonts/rajdhani';
 import { useFonts } from 'expo-font';
@@ -10,8 +9,6 @@ import {
   BG_TOP,
   BG_BOTTOM,
   SURFACE,
-  BUTTON_PURPLE,
-  ACCENT,
   WHITE,
   TEXT_MUTED,
 } from '../constants/palette';
@@ -29,9 +26,12 @@ export default function AboutScreen() {
         </View>
 
         <View style={styles.center}>
-          <View style={styles.logo}>
-            <Ionicons name="game-controller" size={48} color={WHITE} />
-          </View>
+          <Image
+            source={require('../../assets/logo.png')}
+            style={styles.logo}
+            resizeMode="contain"
+            accessibilityLabel="Logo Archv Rooms"
+          />
           <Text style={styles.text}>
             Jogue com seus amigos, crie salas e converse em tempo real.
           </Text>
@@ -64,16 +64,7 @@ const styles = StyleSheet.create({
   logo: {
     width: 96,
     height: 96,
-    borderRadius: 30,
-    backgroundColor: BUTTON_PURPLE,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: 20,
-    shadowColor: ACCENT,
-    shadowOpacity: 0.7,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 8,
   },
   text: { fontFamily: FONT_SEMI, color: TEXT_MUTED, fontSize: 17, textAlign: 'center' },
   row: {
