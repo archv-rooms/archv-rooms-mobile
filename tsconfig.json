@@ -12,7 +12,10 @@
     }
   },
   "include": [
-    "**/*.ts",
-    "**/*.tsx"
+    "index.js",
+    "app.js",
+    "src/**/*.js",
+    "src/**/*.ts",
+    "src/**/*.tsx"
   ]
 }
