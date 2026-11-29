@@ -28,6 +28,7 @@ import {
   respondToRequest,
 } from '../services/friends';
 import { colorFor, statusInfo, OFFLINE_DOT } from '../services/friendHelpers';
+import { showAlert } from '../components/AppModal';
 import PressableScale from '../components/PressableScale';
 import FadeIn from '../components/FadeIn';
 import AnimatedRow from '../components/AnimatedRow';
@@ -177,12 +178,17 @@ export default function FriendsScreen({ navigation }) {
   const [userStats, setUserStats] = useState({ matches: '-', rank: '-' });
 
   const focusAnim = useRef(new Animated.Value(0)).current;
+  const searchTimer = useRef(null);
 
   async function load() {
     try {
-      setFriends(await listFriends());
+      const list = await listFriends();
+      console.log('FRIENDS AVATARS:', list.map((f) => [f.username, f.avatar]));
+      setFriends(list);
       setPending(await listPending());
-    } catch (e) {}
+    } catch (e) {
+      console.log('LOAD ERROR:', e?.response?.status, e?.response?.data, e?.message);
+    }
   }
 
   useEffect(() => {
@@ -205,15 +211,22 @@ export default function FriendsScreen({ navigation }) {
     setRefreshing(false);
   }
 
-  async function handleSearch(text) {
+  function handleSearch(text) {
     setSearch(text);
-    if (!text.trim()) {
+    clearTimeout(searchTimer.current);
+    if (text.trim().length < 2) {
       setResults([]);
       return;
     }
-    try {
-      setResults(await searchUsers(text));
-    } catch (e) {}
+    searchTimer.current = setTimeout(async () => {
+      try {
+        const list = await searchUsers(text.trim());
+        setResults(list.map((u) => ({ ...u, requestSent: u.relation === 'sent' })));
+      } catch (e) {
+        console.log('SEARCH ERROR:', e?.response?.status, e?.response?.data, e?.message);
+        showAlert('Busca', e?.response?.data?.message || 'Não foi possível buscar usuários.');
+      }
+    }, 350);
   }
 
   function toggleSearch() {
@@ -230,8 +243,13 @@ export default function FriendsScreen({ navigation }) {
     vibrate(30);
     try {
       await sendFriendRequest(id);
-      setResults(results.map((u) => (u.id === id ? { ...u, requestSent: true } : u)));
-    } catch (e) {}
+      setResults((prev) =>
+        prev.map((u) => (u.id === id ? { ...u, requestSent: true, relation: 'sent' } : u))
+      );
+    } catch (e) {
+      console.log('REQUEST ERROR:', e?.response?.status, e?.response?.data, e?.message);
+      showAlert('Erro', e?.response?.data?.message || 'Não foi possível enviar o convite.');
+    }
   }
 
   async function answerRequest(id, status) {
@@ -239,7 +257,9 @@ export default function FriendsScreen({ navigation }) {
     try {
       await respondToRequest(id, status);
       load();
-    } catch (e) {}
+    } catch (e) {
+      console.log('RESPOND ERROR:', e?.response?.status, e?.response?.data, e?.message);
+    }
   }
 
   function displayName(user) {
@@ -388,7 +408,13 @@ export default function FriendsScreen({ navigation }) {
                       <Text style={styles.name} numberOfLines={1}>
                         {displayName(user)}
                       </Text>
-                      <AddButton sent={!!user.requestSent} onPress={() => sendRequest(user.id)} />
+                      {user.relation === 'friend' ? (
+                        <Text style={styles.status}>Amigos</Text>
+                      ) : user.relation === 'received' ? (
+                        <Text style={styles.status}>Convite recebido</Text>
+                      ) : (
+                        <AddButton sent={!!user.requestSent} onPress={() => sendRequest(user.id)} />
+                      )}
                     </View>
                   </AnimatedRow>
                 ))}
