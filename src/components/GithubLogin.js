@@ -3,15 +3,23 @@ import { View, Text } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { COLORS, PressableScale, authStyles as s } from './auth-kit';
 import { showAlert } from './AppModal';
 import { TOKEN_KEY } from '../services/api';
 
+WebBrowser.maybeCompleteAuthSession();
+
 const BACKEND_URL = 'https://archv-rooms-service.onrender.com';
 
-// Link que o backend usa para voltar ao app
+// Link that the backend uses to return to the app
 function getReturnUrl() {
+  // Expo Go can't open the custom scheme, so return through the dev server
+  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
+    const host = Constants.expoConfig?.hostUri;
+    if (host) return `exp://${host}/--/auth`;
+  }
   return Linking.createURL('auth');
 }
 
@@ -21,7 +29,7 @@ async function loginWithProvider(provider, label, onSuccess) {
     const authUrl = `${BACKEND_URL}/auth/${provider}?app=${encodeURIComponent(returnUrl)}`;
 
     const result = await WebBrowser.openAuthSessionAsync(authUrl, returnUrl);
-    if (result.type !== 'success') return; // usuário fechou o navegador
+    if (result.type !== 'success') return; // user closed the browser
 
     const { queryParams } = Linking.parse(result.url);
     if (queryParams?.error || !queryParams?.token) {
@@ -47,7 +55,7 @@ const buttonStyle = {
   borderColor: 'rgba(255,255,255,0.08)',
 };
 
-// Divisor "ou" + botões redondos do Google e do GitHub
+// "or" divider + round Google and GitHub buttons
 export default function GithubLogin({ onSuccess, spacing = 16 }) {
   return (
     <>
