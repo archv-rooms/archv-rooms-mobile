@@ -89,8 +89,9 @@ function Avatar({ name, size = 42, info, photo }) {
         {photo ? (
           <Image
             source={{ uri: photo }}
-            style={[StyleSheet.absoluteFillObject, { opacity: offline ? 0.6 : 1 }]}
+            style={{ width: size, height: size, opacity: offline ? 0.6 : 1 }}
             resizeMode="cover"
+            onError={(e) => console.log('IMG ERROR:', photo, e.nativeEvent?.error)}
           />
         ) : (
           <Text

@@ -63,6 +63,7 @@ async function uploadAvatar(uri) {
 export function Avatar({ profile, size = 40 }) {
   const color = profile.color || ACCENT;
   if (profile.photo) {
+    const inner = size - 4; // desconta a borda de 2px de cada lado
     return (
       <View
         style={{
@@ -77,8 +78,9 @@ export function Avatar({ profile, size = 40 }) {
       >
         <Image
           source={{ uri: profile.photo }}
-          style={StyleSheet.absoluteFillObject}
+          style={{ width: inner, height: inner }}
           resizeMode="cover"
+          onError={(e) => console.log('PROFILE IMG ERROR:', profile.photo, e.nativeEvent?.error)}
         />
       </View>
     );
