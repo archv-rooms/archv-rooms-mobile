@@ -20,12 +20,16 @@ export default function SignInScreen({ navigation }) {
   async function handleLogin() {
     if (busy) return;
     if (!username.trim() || !password) {
-      showAlert('Campos vazios', 'Preencha o nick e a senha para entrar.');
+      showAlert('Campos vazios', 'Preencha o nick ou e-mail e a senha para entrar.');
       return;
     }
     setBusy(true);
     try {
-      const res = await api.post('/auth/login', { username: username.trim(), password });
+      const identifier = username.trim();
+      const payload = identifier.includes('@')
+        ? { email: identifier, password }
+        : { username: identifier, password };
+      const res = await api.post('/auth/login', payload);
       await AsyncStorage.setItem(TOKEN_KEY, res.data.data.token);
       goHome();
     } catch (e) {
@@ -59,7 +63,7 @@ export default function SignInScreen({ navigation }) {
       <FadeIn delay={100}>
         <AuthField
           icon="at-outline"
-          placeholder="Nick"
+          placeholder="Nick ou e-mail"
           value={username}
           onChangeText={setUsername}
           autoCapitalize="none"
