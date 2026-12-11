@@ -1,25 +1,37 @@
-// Fontes
-export const FONT = 'Rajdhani_500Medium';
-export const FONT_SEMI = 'Rajdhani_600SemiBold';
-export const FONT_BOLD = 'Rajdhani_700Bold';
+// Fontes (Space Grotesk)
+export const FONT = 'Sora_500Medium';
+export const FONT_SEMI = 'Sora_600SemiBold';
+export const FONT_BOLD = 'Sora_700Bold';
 
-// Cores do app
-export const BG_TOP = '#14111F';
-export const BG_BOTTOM = '#221B38';
-export const SURFACE = '#2D2545';
-export const SURFACE_LIGHT = '#3A3058';
-export const ACCENT = '#8E7CF0';
-export const BUTTON_PURPLE = '#6A5BD6';
+// Fundo: quase preto, com um toque de roxo
+export const BG_TOP = '#0A0714';
+export const BG_BOTTOM = '#160B2E';
+
+// Superfícies (cards, campos, barra)
+export const SURFACE = '#1A1230';
+export const SURFACE_LIGHT = '#271A47';
+export const BORDER = '#3B2A66';
+
+// Destaques neon
+export const ACCENT = '#B66DFF';
+export const BUTTON_PURPLE = '#7C3AED';
+export const CYAN = '#22E4FF';
+export const NEON_PINK = '#FF3D9A';
+export const YELLOW = '#FFD23F';
+
+// Texto
 export const WHITE = '#FFFFFF';
-export const TEXT_MUTED = '#B4AACB';
-export const PINK = '#FF6B8A';
-export const ERROR = '#FF9AA8';
+export const TEXT_MUTED = '#A99BC9';
+
+// Estados
+export const PINK = '#FF4F8B';
+export const ERROR = '#FF7A8A';
 
 // Cor de cada console (usada quando o jogo não tem imagem)
 export const CONSOLE_COLORS = {
   NES: '#FF4D4D',
-  SNES: '#9B8CFF',
-  SFC: '#9B8CFF',
+  SNES: '#B66DFF',
+  SFC: '#B66DFF',
   MD: '#3F8CFF',
   'MEGA DRIVE': '#3F8CFF',
   GB: '#7CE06B',
@@ -35,7 +47,7 @@ export function consoleColor(name) {
 }
 
 // Extra colors (rooms, lobby and auth screens)
-export const SOFT = '#C4BAFF';
-export const GREEN = '#4ADE80';
-export const RED = '#FF8A9B';
-export const AMBER = '#F5A524';
+export const SOFT = '#D2B8FF';
+export const GREEN = '#39FF88';
+export const RED = '#FF5C7A';
+export const AMBER = '#FFB020';
