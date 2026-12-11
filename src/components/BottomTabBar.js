@@ -8,8 +8,8 @@ import Animated, {
   Extrapolation,
 } from 'react-native-reanimated';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Rajdhani_600SemiBold } from '@expo-google-fonts/rajdhani/600SemiBold';
-import { Rajdhani_700Bold } from '@expo-google-fonts/rajdhani/700Bold';
+import { Sora_600SemiBold } from '@expo-google-fonts/sora/600SemiBold';
+import { Sora_700Bold } from '@expo-google-fonts/sora/700Bold';
 import { useFonts } from 'expo-font';
 import { vibrate } from '../services/settings';
 import PressableScale from './PressableScale';
@@ -19,14 +19,13 @@ import {
   FONT_BOLD,
   SURFACE_LIGHT,
   ACCENT,
-  BUTTON_PURPLE,
   WHITE,
   TEXT_MUTED,
   ERROR,
 } from '../constants/palette';
 
-const PILL_WIDTH = 56;
-const BAR_PADDING = 8;
+const INDICATOR_WIDTH = 32;
+const BAR_HEIGHT = Platform.OS === 'ios' ? 84 : 66;
 
 // Screens where the bar is visible, and the tab index of each one
 const TAB_INDEX = { Home: 0, Friends: 1, Rooms: 2, Settings: 3, About: 3, Ranking: 3 };
@@ -35,14 +34,14 @@ function TabItem({ icon, activeIcon, label, active, onPress }) {
   const scale = useSharedValue(1);
   const isFirst = React.useRef(true);
 
-  // O ícone dá um pequeno pulo quando a aba fica ativa
+  // The icon gives a small pop when the tab becomes active
   useEffect(() => {
     if (isFirst.current) {
       isFirst.current = false;
       return;
     }
     if (active) {
-      scale.value = 0.75;
+      scale.value = 0.8;
       scale.value = withSpring(1, SPRING.pop);
     }
   }, [active]);
@@ -50,17 +49,26 @@ function TabItem({ icon, activeIcon, label, active, onPress }) {
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
   return (
-    <PressableScale onPress={onPress} wrapStyle={{ flex: 1 }} style={styles.tabItem} scale={0.88}>
-      <Animated.View style={[styles.tabIcon, iconStyle]}>
-        <Ionicons name={active ? activeIcon : icon} size={24} color={active ? WHITE : TEXT_MUTED} />
+    <PressableScale onPress={onPress} wrapStyle={{ flex: 1 }} style={styles.tabItem} scale={0.92}>
+      <Animated.View style={iconStyle}>
+        <Ionicons name={active ? activeIcon : icon} size={25} color={active ? WHITE : TEXT_MUTED} />
       </Animated.View>
       <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{label}</Text>
     </PressableScale>
   );
 }
 
+function SheetItem({ icon, label, color = WHITE, onPress }) {
+  return (
+    <PressableScale style={styles.sheetItem} onPress={onPress} scale={0.98}>
+      <Ionicons name={icon} size={22} color={color} />
+      <Text style={[styles.sheetText, { color }]}>{label}</Text>
+    </PressableScale>
+  );
+}
+
 export default function BottomTabBar({ currentRoute, onNavigate, onSignOut }) {
-  const [fontsLoaded] = useFonts({ Rajdhani_600SemiBold, Rajdhani_700Bold });
+  const [fontsLoaded] = useFonts({ Sora_600SemiBold, Sora_700Bold });
   const [barWidth, setBarWidth] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -70,15 +78,15 @@ export default function BottomTabBar({ currentRoute, onNavigate, onSignOut }) {
   const accountActive =
     menuOpen || currentRoute === 'Settings' || currentRoute === 'About' || currentRoute === 'Ranking';
 
-  const itemWidth = barWidth > 0 ? (barWidth - BAR_PADDING * 2) / 4 : 0;
+  const itemWidth = barWidth > 0 ? barWidth / 4 : 0;
 
-  const pillIndex = useSharedValue(0);
+  const indicatorIndex = useSharedValue(0);
   const enter = useSharedValue(0);
   const menu = useSharedValue(0);
 
-  // The purple pill slides to the active tab
+  // The top indicator slides to the active tab
   useEffect(() => {
-    pillIndex.value = withSpring(activeIndex, SPRING.snappy);
+    indicatorIndex.value = withSpring(activeIndex, SPRING.snappy);
   }, [activeIndex]);
 
   // The bar slides up when visible and down when hidden (login, game, chat, profile)
@@ -87,25 +95,25 @@ export default function BottomTabBar({ currentRoute, onNavigate, onSignOut }) {
     enter.value = withSpring(visible ? 1 : 0, SPRING.soft);
   }, [visible]);
 
-  // Account menu open/close
+  // Account sheet open/close
   useEffect(() => {
     menu.value = withSpring(menuOpen ? 1 : 0, SPRING.soft);
   }, [menuOpen]);
 
-  const pillStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pillIndex.value * itemWidth }],
+  const indicatorStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: indicatorIndex.value * itemWidth + (itemWidth - INDICATOR_WIDTH) / 2 }],
   }));
 
   const barStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: interpolate(enter.value, [0, 1], [120, 0]) }],
+    transform: [{ translateY: interpolate(enter.value, [0, 1], [BAR_HEIGHT + 40, 0]) }],
   }));
 
-  const menuStyle = useAnimatedStyle(() => ({
+  const backdropStyle = useAnimatedStyle(() => ({
     opacity: interpolate(menu.value, [0, 1], [0, 1], Extrapolation.CLAMP),
-    transform: [
-      { translateY: interpolate(menu.value, [0, 1], [18, 0]) },
-      { scale: interpolate(menu.value, [0, 1], [0.85, 1]) },
-    ],
+  }));
+
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: interpolate(menu.value, [0, 1], [420, 0], Extrapolation.CLAMP) }],
   }));
 
   function goTo(routeName) {
@@ -123,44 +131,34 @@ export default function BottomTabBar({ currentRoute, onNavigate, onSignOut }) {
 
   return (
     <>
-      {/* Closes the menu when tapping outside */}
-      {menuOpen && <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} />}
-
-      {/* Account menu */}
+      {/* Dark backdrop: closes the sheet when tapped */}
       <Animated.View
         pointerEvents={menuOpen ? 'auto' : 'none'}
-        style={[styles.menuWrapper, menuStyle]}
+        style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]}
       >
-        <View style={styles.menu}>
-          <PressableScale style={styles.menuItem} onPress={() => goTo('Profile')} scale={0.96}>
-            <Ionicons name="person-outline" size={20} color={WHITE} />
-            <Text style={styles.menuText}>Perfil</Text>
-          </PressableScale>
-          <PressableScale style={styles.menuItem} onPress={() => goTo('Ranking')} scale={0.96}>
-            <Ionicons name="trophy-outline" size={20} color={WHITE} />
-            <Text style={styles.menuText}>Ranking</Text>
-          </PressableScale>
-          <PressableScale style={styles.menuItem} onPress={() => goTo('Settings')} scale={0.96}>
-            <Ionicons name="settings-outline" size={20} color={WHITE} />
-            <Text style={styles.menuText}>Ajustes</Text>
-          </PressableScale>
-          <PressableScale style={styles.menuItem} onPress={() => goTo('About')} scale={0.96}>
-            <Ionicons name="information-circle-outline" size={20} color={WHITE} />
-            <Text style={styles.menuText}>Sobre</Text>
-          </PressableScale>
-          <View style={styles.menuDivider} />
-          <PressableScale
-            style={styles.menuItem}
-            onPress={() => {
-              setMenuOpen(false);
-              onSignOut();
-            }}
-            scale={0.96}
-          >
-            <Ionicons name="log-out-outline" size={20} color={ERROR} />
-            <Text style={[styles.menuText, { color: ERROR }]}>Sair</Text>
-          </PressableScale>
-        </View>
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} />
+      </Animated.View>
+
+      {/* Account sheet */}
+      <Animated.View
+        pointerEvents={menuOpen ? 'auto' : 'none'}
+        style={[styles.sheet, sheetStyle]}
+      >
+        <View style={styles.sheetHandle} />
+        <SheetItem icon="person-outline" label="Perfil" onPress={() => goTo('Profile')} />
+        <SheetItem icon="trophy-outline" label="Ranking" onPress={() => goTo('Ranking')} />
+        <SheetItem icon="settings-outline" label="Ajustes" onPress={() => goTo('Settings')} />
+        <SheetItem icon="information-circle-outline" label="Sobre" onPress={() => goTo('About')} />
+        <View style={styles.sheetDivider} />
+        <SheetItem
+          icon="log-out-outline"
+          label="Sair"
+          color={ERROR}
+          onPress={() => {
+            setMenuOpen(false);
+            onSignOut();
+          }}
+        />
       </Animated.View>
 
       {/* Fixed bar */}
@@ -169,13 +167,7 @@ export default function BottomTabBar({ currentRoute, onNavigate, onSignOut }) {
         style={[styles.bar, barStyle]}
         onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
       >
-        <Animated.View
-          style={[
-            styles.pill,
-            { left: BAR_PADDING + (itemWidth - PILL_WIDTH) / 2 },
-            pillStyle,
-          ]}
-        />
+        <Animated.View style={[styles.indicator, indicatorStyle]} />
         <TabItem
           icon="game-controller-outline"
           activeIcon="game-controller"
@@ -212,75 +204,65 @@ export default function BottomTabBar({ currentRoute, onNavigate, onSignOut }) {
 const styles = StyleSheet.create({
   bar: {
     position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: Platform.OS === 'ios' ? 28 : 16,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: BAR_HEIGHT,
     flexDirection: 'row',
-    backgroundColor: 'rgba(36,29,60,0.98)',
-    borderRadius: 30,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    paddingVertical: 10,
-    paddingHorizontal: BAR_PADDING,
-    shadowColor: '#000',
-    shadowOpacity: 0.4,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 12,
+    backgroundColor: '#120C24',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.08)',
+    paddingBottom: Platform.OS === 'ios' ? 18 : 0,
+    zIndex: 20,
   },
-  pill: {
+  indicator: {
     position: 'absolute',
-    top: 10,
-    width: PILL_WIDTH,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: BUTTON_PURPLE,
-    shadowColor: ACCENT,
-    shadowOpacity: 0.7,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 4,
+    top: 0,
+    left: 0,
+    width: INDICATOR_WIDTH,
+    height: 3,
+    borderBottomLeftRadius: 3,
+    borderBottomRightRadius: 3,
+    backgroundColor: ACCENT,
   },
-  tabItem: { alignItems: 'center', justifyContent: 'center', gap: 2 },
-  tabIcon: {
-    width: PILL_WIDTH,
-    height: 34,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tabLabel: { fontFamily: FONT_SEMI, color: TEXT_MUTED, fontSize: 13 },
+  tabItem: { alignItems: 'center', justifyContent: 'center', gap: 2, height: '100%' },
+  tabLabel: { fontFamily: FONT_SEMI, color: TEXT_MUTED, fontSize: 11 },
   tabLabelActive: { color: WHITE, fontFamily: FONT_BOLD },
 
-  menuWrapper: {
+  backdrop: { backgroundColor: 'rgba(0,0,0,0.55)', zIndex: 10 },
+  sheet: {
     position: 'absolute',
-    bottom: Platform.OS === 'ios' ? 112 : 100,
-    right: 20,
-    width: 210,
-  },
-  menu: {
+    left: 0,
+    right: 0,
+    bottom: BAR_HEIGHT,
     backgroundColor: SURFACE_LIGHT,
-    borderRadius: 20,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    shadowColor: '#000',
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 10,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    paddingHorizontal: 12,
+    paddingBottom: 8,
+    zIndex: 15,
   },
-  menuItem: {
+  sheetHandle: {
+    alignSelf: 'center',
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255,255,255,0.25)',
+    marginTop: 10,
+    marginBottom: 6,
+  },
+  sheetItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    gap: 16,
+    minHeight: 52,
+    paddingHorizontal: 12,
   },
-  menuText: { fontFamily: FONT_SEMI, color: WHITE, fontSize: 17 },
-  menuDivider: {
+  sheetText: { fontFamily: FONT_SEMI, fontSize: 15 },
+  sheetDivider: {
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.1)',
     marginVertical: 4,
-    marginHorizontal: 14,
+    marginHorizontal: 12,
   },
 });
