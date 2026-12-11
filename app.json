@@ -10,7 +10,9 @@
     "ios": {
       "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.archv.rooms",
-      "associatedDomains": ["applinks:archv-rooms-web.vercel.app"]
+      "associatedDomains": [
+        "applinks:archv-rooms-web.vercel.app"
+      ]
     },
     "android": {
       "package": "com.archv.rooms",
@@ -43,7 +45,10 @@
               "pathPrefix": "/reset-password"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
@@ -75,7 +80,8 @@
             "extraProguardRules": "-keep class androidx.work.** { *; }\n-keep class androidx.room.** { *; }\n-keep class * extends androidx.room.RoomDatabase { *; }\n-keep class androidx.startup.** { *; }"
           }
         }
-      ]
+      ],
+      "expo-image"
     ],
     "experiments": {
       "reactCompiler": true
