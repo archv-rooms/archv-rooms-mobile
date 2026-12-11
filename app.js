@@ -5,6 +5,12 @@ import * as NavigationBar from 'expo-navigation-bar';
 import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  useFonts,
+  Sora_500Medium,
+  Sora_600SemiBold,
+  Sora_700Bold,
+} from '@expo-google-fonts/sora';
 
 import SignInScreen from './src/screens/sign-in';
 import SignUpScreen from './src/screens/sign-up';
@@ -69,6 +75,13 @@ export default function App() {
   const [currentRoute, setCurrentRoute] = useState('SignIn');
   const usernameChecked = useRef(false);
   const pushRegistered = useRef(false);
+
+  // Carrega a fonte Sora uma vez só, para o app inteiro
+  const [fontsLoaded] = useFonts({
+    Sora_500Medium,
+    Sora_600SemiBold,
+    Sora_700Bold,
+  });
 
   // Esconde a barra do Android ao abrir o app
   useEffect(() => {
@@ -148,6 +161,11 @@ export default function App() {
       await AsyncStorage.removeItem(TOKEN_KEY);
     } catch (e) {}
     navigationRef.reset({ index: 0, routes: [{ name: 'SignIn' }] });
+  }
+
+  // Espera a fonte carregar (fundo escuro, sem piscar)
+  if (!fontsLoaded) {
+    return <View style={{ flex: 1, backgroundColor: BG_BOTTOM }} />;
   }
 
   const fullscreen = FULLSCREEN_ROUTES.includes(currentRoute);
