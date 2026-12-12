@@ -13,9 +13,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Rajdhani_600SemiBold } from '@expo-google-fonts/rajdhani/600SemiBold';
-import { Rajdhani_700Bold } from '@expo-google-fonts/rajdhani/700Bold';
-import { useFonts } from 'expo-font';
 import api, { TOKEN_KEY } from '../services/api';
 import { vibrate } from '../services/settings';
 import { setGamesCache, getStatus, hostLabel } from '../services/roomHelpers';
@@ -94,6 +91,7 @@ function GuestGate({ onSignUp, onSignIn }) {
       <View style={styles.container}>
         <FadeIn style={styles.header}>
           <View>
+            <Text style={styles.kicker}>archv.rooms</Text>
             <Text style={styles.title}>Salas</Text>
           </View>
         </FadeIn>
@@ -121,7 +119,6 @@ function GuestGate({ onSignUp, onSignIn }) {
 }
 
 export default function RoomsScreen({ route, navigation }) {
-  const [fontsLoaded] = useFonts({ Rajdhani_600SemiBold, Rajdhani_700Bold });
   const [isGuest, setIsGuest] = useState(null); // null = ainda checando
   const [rooms, setRooms] = useState([]);
   const [games, setGames] = useState([]);
@@ -292,7 +289,7 @@ export default function RoomsScreen({ route, navigation }) {
     setRefreshing(false);
   }
 
-  if (!fontsLoaded || isGuest === null) return <View style={{ flex: 1, backgroundColor: BG_TOP }} />;
+  if (isGuest === null) return <View style={{ flex: 1, backgroundColor: BG_TOP }} />;
 
   if (isGuest) {
     return (
@@ -345,8 +342,8 @@ export default function RoomsScreen({ route, navigation }) {
     const status = getStatus(joined, full);
 
     const range = [(i - 1) * carouselW, i * carouselW, (i + 1) * carouselW];
-    const cardScale = scrollX.interpolate({ inputRange: range, outputRange: [0.92, 1, 0.92], extrapolate: 'clamp' });
-    const cardOpacity = scrollX.interpolate({ inputRange: range, outputRange: [0.55, 1, 0.55], extrapolate: 'clamp' });
+    const cardScale = scrollX.interpolate({ inputRange: range, outputRange: [0.93, 1, 0.93], extrapolate: 'clamp' });
+    const cardOpacity = scrollX.interpolate({ inputRange: range, outputRange: [0.5, 1, 0.5], extrapolate: 'clamp' });
 
     return (
       <View key={room.id} style={{ width: carouselW }}>
@@ -354,14 +351,14 @@ export default function RoomsScreen({ route, navigation }) {
           <View style={styles.featured}>
             <Cover uri={room.image} iconSize={56} zoom style={StyleSheet.absoluteFill} />
             <LinearGradient
-              colors={['rgba(20,17,31,0.6)', 'transparent', 'rgba(20,17,31,0.95)']}
-              locations={[0, 0.45, 1]}
+              colors={['rgba(10,7,20,0.55)', 'rgba(10,7,20,0)', 'rgba(10,7,20,0.96)']}
+              locations={[0, 0.4, 1]}
               style={StyleSheet.absoluteFill}
               pointerEvents="none"
             />
 
             <View style={styles.featuredStatus}>
-              <LiveDot color={status.color} pulse={status.pulse} />
+              <LiveDot color={status.color} size={7} pulse={status.pulse} />
               <Text style={[styles.statusText, { color: status.color }]}>{status.label}</Text>
             </View>
 
@@ -397,6 +394,7 @@ export default function RoomsScreen({ route, navigation }) {
         {/* ---------- Cabeçalho ---------- */}
         <FadeIn style={styles.header}>
           <View>
+            <Text style={styles.kicker}>archv.rooms</Text>
             <Text style={styles.title}>Salas</Text>
             <View style={styles.subtitleRow}>
               <LiveDot color={GREEN} size={6} pulse={counts.open > 0} />
@@ -407,7 +405,7 @@ export default function RoomsScreen({ route, navigation }) {
           </View>
           <PressableScale onPress={openCreate} style={styles.createButton} scale={0.92}>
             <Ionicons name="add" size={18} color={WHITE} />
-            <Text style={styles.createText}>Criar sala</Text>
+            <Text style={styles.createText}>Criar</Text>
           </PressableScale>
         </FadeIn>
 
@@ -435,9 +433,6 @@ export default function RoomsScreen({ route, navigation }) {
                   scale={0.92}
                 >
                   <Text style={[styles.tabText, active && styles.tabTextActive]}>{f.label}</Text>
-                  <View style={[styles.tabCount, active && styles.tabCountActive]}>
-                    <Text style={[styles.tabCountText, active && { color: WHITE }]}>{counts[f.key]}</Text>
-                  </View>
                 </PressableScale>
               );
             })}
@@ -446,7 +441,7 @@ export default function RoomsScreen({ route, navigation }) {
 
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 160 }}
+          contentContainerStyle={{ paddingBottom: 32 }}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -460,7 +455,7 @@ export default function RoomsScreen({ route, navigation }) {
           {/* ---------- Destaques ---------- */}
           {featuredList.length > 0 && (
             <FadeIn delay={160}>
-              <Text style={[styles.section, { marginTop: 18 }]}>EM DESTAQUE</Text>
+              <Text style={[styles.section, { marginTop: 20 }]}>EM DESTAQUE</Text>
               <View style={styles.carouselWrap} onLayout={(e) => setCarouselW(e.nativeEvent.layout.width)}>
                 <Animated.ScrollView
                   ref={carouselRef}
@@ -531,12 +526,12 @@ export default function RoomsScreen({ route, navigation }) {
                     <View style={styles.rowMeta}>
                       <LiveDot color={status.color} size={6} pulse={status.pulse} />
                       <Text style={styles.rowHost} numberOfLines={1}>{hostLabel(room)}</Text>
-                      <View style={styles.countPill}>
-                        <Ionicons name="people" size={12} color={TEXT_MUTED} />
-                        <Text style={styles.countPillText}>
-                          {room.players}/{room.maxPlayers}
-                        </Text>
-                      </View>
+                    </View>
+                    <View style={styles.countPill}>
+                      <Ionicons name="people" size={12} color={TEXT_MUTED} />
+                      <Text style={styles.countPillText}>
+                        {room.players}/{room.maxPlayers}
+                      </Text>
                     </View>
                   </View>
 
@@ -584,21 +579,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 16,
+    marginBottom: 18,
   },
-  title: { fontFamily: FONT_BOLD, color: WHITE, fontSize: 28, letterSpacing: 0.5, lineHeight: 30 },
+  kicker: { fontFamily: FONT_SEMI, color: TEXT_MUTED, fontSize: 12, letterSpacing: 0.8 },
+  title: { fontFamily: FONT_BOLD, color: WHITE, fontSize: 30, lineHeight: 38 },
   subtitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
-  subtitle: { fontFamily: FONT_SEMI, color: TEXT_MUTED, fontSize: 14 },
+  subtitle: { fontFamily: FONT_SEMI, color: TEXT_MUTED, fontSize: 12 },
   createButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     backgroundColor: BUTTON_PURPLE,
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    borderRadius: 999,
+    paddingLeft: 12,
+    paddingRight: 16,
+    paddingVertical: 10,
   },
-  createText: { fontFamily: FONT_BOLD, color: WHITE, fontSize: 15 },
+  createText: { fontFamily: FONT_BOLD, color: WHITE, fontSize: 13 },
   notice: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -609,13 +606,13 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     marginBottom: 12,
   },
-  noticeText: { fontFamily: FONT_BOLD, color: GREEN, fontSize: 16 },
+  noticeText: { fontFamily: FONT_BOLD, color: GREEN, fontSize: 13, flex: 1 },
 
   // ---------- Filtros ----------
   tabs: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(255,255,255,0.07)',
-    borderRadius: 24,
+    backgroundColor: SURFACE,
+    borderRadius: 16,
     padding: 4,
   },
   tabPill: {
@@ -623,84 +620,62 @@ const styles = StyleSheet.create({
     top: 4,
     left: 4,
     bottom: 4,
-    borderRadius: 20,
+    borderRadius: 12,
     backgroundColor: BUTTON_PURPLE,
-    shadowColor: ACCENT,
-    shadowOpacity: 0.6,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 4,
   },
   tab: {
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 8,
-    borderRadius: 20,
+    paddingVertical: 10,
+    borderRadius: 12,
   },
-  tabText: { fontFamily: FONT_SEMI, color: TEXT_MUTED, fontSize: 15 },
+  tabText: { fontFamily: FONT_SEMI, color: TEXT_MUTED, fontSize: 13 },
   tabTextActive: { color: WHITE, fontFamily: FONT_BOLD },
-  tabCount: {
-    minWidth: 20,
-    height: 20,
-    borderRadius: 10,
-    paddingHorizontal: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.08)',
-  },
-  tabCountActive: { backgroundColor: 'rgba(255,255,255,0.22)' },
-  tabCountText: { fontFamily: FONT_BOLD, color: TEXT_MUTED, fontSize: 12 },
 
   // ---------- Seções ----------
-  section: { fontFamily: FONT_BOLD, color: TEXT_MUTED, fontSize: 13, letterSpacing: 1.5 },
+  section: { fontFamily: FONT_BOLD, color: TEXT_MUTED, fontSize: 11, letterSpacing: 1.4 },
   sectionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 6,
-    marginBottom: 10,
+    marginTop: 4,
+    marginBottom: 12,
   },
-  sectionCount: { fontFamily: FONT_BOLD, color: TEXT_MUTED, fontSize: 13 },
+  sectionCount: { fontFamily: FONT_BOLD, color: TEXT_MUTED, fontSize: 12 },
 
   // ---------- Destaque / carrossel ----------
-  carouselWrap: { marginTop: 10, marginBottom: 20 },
+  carouselWrap: { marginTop: 12, marginBottom: 24 },
   featured: {
-    height: 176,
+    height: 208,
     backgroundColor: SURFACE,
     borderRadius: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },
   featuredStatus: {
     position: 'absolute',
-    top: 16,
-    left: 16,
+    top: 14,
+    left: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
+    backgroundColor: 'rgba(10,7,20,0.6)',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
-  statusText: {
-    fontFamily: FONT_BOLD,
-    fontSize: 12,
-    letterSpacing: 1.2,
-    textShadowColor: 'rgba(0,0,0,0.6)',
-    textShadowRadius: 4,
-  },
-  featuredContent: { paddingHorizontal: 16, paddingBottom: 14 },
-  featuredGame: { fontFamily: FONT_BOLD, color: WHITE, fontSize: 26, lineHeight: 28 },
+  statusText: { fontFamily: FONT_BOLD, fontSize: 10, letterSpacing: 1 },
+  featuredContent: { paddingHorizontal: 16, paddingBottom: 16 },
+  featuredGame: { fontFamily: FONT_BOLD, color: WHITE, fontSize: 22, lineHeight: 30 },
   featuredBottom: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 4 },
-  sub: { fontFamily: FONT_SEMI, color: '#D6CEE8', fontSize: 14 },
-  avatarsWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
-  count: { fontFamily: FONT_BOLD, color: '#D6CEE8', fontSize: 14 },
+  sub: { fontFamily: FONT_SEMI, color: '#D6CEE8', fontSize: 12 },
+  avatarsWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  count: { fontFamily: FONT_BOLD, color: '#D6CEE8', fontSize: 12 },
 
   dots: {
     position: 'absolute',
-    top: 18,
-    right: 22,
+    top: 24,
+    right: 20,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -711,36 +686,35 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
     backgroundColor: SURFACE,
     borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
     padding: 10,
     marginBottom: 10,
   },
   thumb: {
-    width: 56,
-    height: 56,
-    borderRadius: 14,
+    width: 68,
+    height: 68,
+    borderRadius: 16,
     overflow: 'hidden',
     backgroundColor: SURFACE_LIGHT,
   },
   rowInfo: { flex: 1 },
-  rowGame: { fontFamily: FONT_BOLD, color: WHITE, fontSize: 17 },
+  rowGame: { fontFamily: FONT_BOLD, color: WHITE, fontSize: 15 },
   rowMeta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  rowHost: { flexShrink: 1, fontFamily: FONT_SEMI, color: TEXT_MUTED, fontSize: 13 },
+  rowHost: { flexShrink: 1, fontFamily: FONT_SEMI, color: TEXT_MUTED, fontSize: 12 },
   countPill: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     backgroundColor: 'rgba(255,255,255,0.07)',
     borderRadius: 999,
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    marginLeft: 2,
+    marginTop: 6,
   },
-  countPillText: { fontFamily: FONT_BOLD, color: TEXT_MUTED, fontSize: 12 },
+  countPillText: { fontFamily: FONT_BOLD, color: TEXT_MUTED, fontSize: 11 },
   lockedIcon: {
     width: 40,
     height: 40,
@@ -760,7 +734,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emptyText: { fontFamily: FONT_SEMI, color: TEXT_MUTED, fontSize: 17 },
+  emptyText: { fontFamily: FONT_SEMI, color: TEXT_MUTED, fontSize: 14 },
   emptyButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -774,14 +748,14 @@ const styles = StyleSheet.create({
 
   // ---------- Convidado ----------
   guestBox: { alignItems: 'center', gap: 12, paddingTop: 50, paddingHorizontal: 10 },
-  guestTitle: { fontFamily: FONT_BOLD, color: WHITE, fontSize: 22, textAlign: 'center' },
+  guestTitle: { fontFamily: FONT_BOLD, color: WHITE, fontSize: 19, textAlign: 'center', lineHeight: 26 },
   guestText: {
     fontFamily: FONT_SEMI,
     color: TEXT_MUTED,
-    fontSize: 15,
+    fontSize: 13,
     textAlign: 'center',
-    lineHeight: 21,
+    lineHeight: 20,
   },
   guestLink: { paddingVertical: 10, paddingHorizontal: 16 },
-  guestLinkText: { fontFamily: FONT_BOLD, color: ACCENT, fontSize: 15 },
+  guestLinkText: { fontFamily: FONT_BOLD, color: ACCENT, fontSize: 13 },
 });
